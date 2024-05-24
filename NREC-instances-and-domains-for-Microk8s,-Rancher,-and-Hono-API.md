@@ -112,4 +112,30 @@ and the ansible code to execute the template is implemented in [microk8s-NREC-de
 
 # Domain for Hono API
 
-TBD
+For testing purposes, we have created a domain `hono-api.testdu.uib.no`: 
+
+```
+> openstack recordset create testdu.uib.no. hono-api --type A --record 158.37.65.7 --record 158.37.65.60 --record 158.37.65.111
++-------------+--------------------------------------+
+| Field       | Value                                |
++-------------+--------------------------------------+
+| action      | CREATE                               |
+| created_at  | 2024-05-24T18:39:43.000000           |
+| description | None                                 |
+| id          | f1280881-1b4d-4b93-baa6-65560173a3a3 |
+| name        | hono-api.testdu.uib.no.              |
+| project_id  | 6735f97c792c4bb3b342b920b1f13f02     |
+| records     | 158.37.65.111                        |
+|             | 158.37.65.7                          |
+|             | 158.37.65.60                         |
+| status      | PENDING                              |
+| ttl         | None                                 |
+| type        | A                                    |
+| updated_at  | None                                 |
+| version     | 1                                    |
+| zone_id     | f2c1d504-d3cc-4d3c-a602-1940688f4b81 |
+| zone_name   | testdu.uib.no.                       |
++-------------+--------------------------------------+
+```
+
+For future work, we can create a domain for the production use of Hono API
