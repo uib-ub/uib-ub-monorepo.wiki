@@ -1,0 +1,115 @@
+# Instances
+
+For hono api, we have NREC project `uib-ub-api` in BGO region, and 3 instances (Rocky Linux 9) have been created for Microk8s Kubernetes cluster:
+
+```
+hono_api_prod_n01: 158.37.65.7
+hono_api_prod_n02: 158.37.65.60
+hono_api_prod_n03: 158.37.65.111
+```
+
+# Volumes
+
+There are also 6 volumes created. Three of them are mounted to the Docker directory `/var/lib/docker`:
+
+```
+hono_api_vol_prod_n01 - 30GiB - rbd - /dev/sdb on hono_api_prod_n01 
+hono_api_vol_prod_n02 - 30GiB - rbd - /dev/sdb on hono_api_prod_n02 
+hono_api_vol_prod_n03 - 30GiB - rbd - /dev/sdb on hono_api_prod_n03
+```
+
+Another three volumes are mounted to the Microk8s directory `/var/snap/microk8s`:
+
+```
+microk8s_vol_prod_n01 - 30GiB - rbd - /dev/sdc on hono_api_prod_n01
+microk8s_vol_prod_n02 - 30GiB - rbd - /dev/sdc on hono_api_prod_n02
+microk8s_vol_prod_n03 - 30GiB - rbd - /dev/sdc on hono_api_prod_n03
+```
+
+# Ports
+
+In [Security Group http](https://dashboard.nrec.no/dashboard/project/security_groups/b38e5cae-07e4-42b5-81ee-150356688dde/), we open Microk8s API server port 16443 for the remote access of the Microk8s kubernetes cluster:
+
+```
+Ingress - IPv4 - TCP - 16443 - 0.0.0.0/0
+```
+
+Also, we open ports from 30000 to 32767, used by NordPort of the Kubernetes cluster for testing purposes:
+
+```
+Ingress - IPv4 - TCP - 30000 - 32767 - 129.177.0.0/16
+```
+
+# Domain for rancher
+
+The current domain for rancher deployed to Microk8s Kubernetes cluster for hono api is `rancher-test.testdu.uib.no`.
+
+We can check it by OpenStack command: `openstack recordset list testdu.uib.no.`: 
+
+```
++--------------------------------------+----------------------------------+-------+--------------------------------------------------------------------+--------+--------+
+| id                                   | name                             | type  | records                                                            | status | action |
++--------------------------------------+----------------------------------+-------+--------------------------------------------------------------------+--------+--------+
+| 7e61378d-33a7-45a9-94b7-ee6cecd193f9 | rancher-test.testdu.uib.no.      | A     | 158.37.65.111                                                      | ACTIVE | NONE   |
+|                                      |                                  |       | 158.37.65.7                                                        |        |        |
+|                                      |                                  |       | 158.37.65.60                                                       |        |        |
+```
+
+It is created by OpenStack command: 
+```
+openstack recordset create testdu.uib.no. rancher-test --type A --record 158.37.65.7 --record 158.37.65.60 --record 158.37.65.111
+```
+
+The domain DNS A record points to all three IPs of NREC instance nodes to achieve round-robin access to instances. 
+Then, the Ingress of the Microk8s Kubernetes cluster handles the access to the Rancher through its clusterIP:
+
+```
+[rocky@hono-api-prod-01 ~]$ kubectl get ingress rancher-ingress -n cattle-system
+NAME              CLASS    HOSTS                        ADDRESS     PORTS     AGE
+rancher-ingress   public   rancher-test.testdu.uib.no   127.0.0.1   80, 443   4d19h
+[rocky@hono-api-prod-01 ~]$ kubectl get svc -n cattle-system -l app=rancher
+NAME      TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+rancher   ClusterIP   10.152.183.149   <none>        80/TCP,443/TCP   4d19h
+```
+
+Here is the template `rancher-ingress.yml` implemented in [microk8s-NREC-deployment](https://github.com/uib-ub/microk8s-NREC-deployment) repo, which is used to set up ingress by Ansible:
+
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rancher-ingress
+  namespace: cattle-system
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+  tls:
+    - hosts:
+        - "{{ rancher_domain }}"
+      secretName: rancher-ingress-tls
+  rules:
+    - host: "{{ rancher_domain }}"
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: rancher
+                port:
+                  number: 80
+```
+
+and the ansible code to execute the template is implemented in [microk8s-NREC-deployment](https://github.com/uib-ub/microk8s-NREC-deployment) repo:
+
+```
+- name: Create ingress for rancher based on Lets-encrypt
+  k8s:
+    kubeconfig: /var/snap/microk8s/current/credentials/client.config
+    state: present
+    definition: "{{ lookup('template', 'rancher-ingress.yml') | from_yaml }}"
+```
+
+# Domain for Hono API
+
+TBD
