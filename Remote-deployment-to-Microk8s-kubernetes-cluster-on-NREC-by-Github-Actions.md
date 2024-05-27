@@ -109,6 +109,17 @@ spec:
         - name: regcred
 ```
 
+# Apply the resources using Customize
+
+To deploy resources to kubernetes cluster, we run command below in Github actions:
+
+```
+kubectl apply -k microk8s-hono-api/dev -n hono-api-dev
+```
+
+See example of deployment to `dev` environment of Hono API: [.github/workflows/cicd-deploy-hono-api-dev.yaml](https://github.com/uib-ub/uib-ub-monorepo/blob/main/.github/workflows/cicd-deploy-hono-api-dev.yaml)
+ 
+
 # Troubleshooting
 
 If you got an error related to "Unable to connect to the server: x509", such as:
