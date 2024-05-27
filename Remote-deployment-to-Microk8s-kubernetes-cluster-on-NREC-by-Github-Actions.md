@@ -55,7 +55,7 @@ To achieve it using automation with Github actions, it involves several steps:
 
 1. generate a personal access token (classic), such as a name `ghcr_pat`, with scopes: `read:packages` and `read:org`. This token is linked to the personal account with the scope to read organization packages. 
 
-2. store the token as a repository secret in the organization repo's settings, such as `GHCR_PAT`
+2. store the token as a repository secret in the organization repo's [settings](https://github.com/uib-ub/uib-ub-monorepo/settings/secrets/actions), such as `GHCR_PAT`
 
 3. in organizations [settings](https://github.com/organizations/uib-ub/settings/personal-access-tokens), we also enable: `Allow access via personal access tokens (classic)`
 
@@ -80,7 +80,34 @@ spec:
 
 ## Secret for Elasticsearch API key
 
+To deploy the hono API to the Mircok8s Kubernetes cluster, we need to set up a secret for the Elasticsearch API key, and this secret is configured as an environment variable so that the hono API can use it. This involves the following steps:
 
+1. store Elasticsearch API key as a repository secret in the organization repo's [settings](https://github.com/uib-ub/uib-ub-monorepo/settings/secrets/actions), such as `ES_APIKEY`
+
+2. then, in GitHub actions jobs, we run the following command to create a secret named `esapikeycred`, replacing <namespace> with the namespace of the Deployment object:
+
+```
+kubectl -n <namespace> create secret generic esapikeycred --from-literal=esApiKey=${{ secrets.ES_APIKEY }}
+```
+
+3. after the successful creation of the secret, you can refer to it in the `deployment.yaml` file for the deployment to Kubernetes, eg.:
+
+```
+spec:
+  template:
+    spec:
+      containers:
+        - name: hono-api
+          image: ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest
+          env:
+            - name: ES_APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: esapikeycred
+                  key: esApiKey
+      imagePullSecrets:
+        - name: regcred
+```
 
 # Troubleshooting
 
