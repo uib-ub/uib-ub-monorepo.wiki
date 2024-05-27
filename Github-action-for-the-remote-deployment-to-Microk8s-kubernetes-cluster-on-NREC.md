@@ -44,6 +44,42 @@ server: https://158.37.65.7:16443
 
 For future work, we can set up a domain for the Microk8s Kubernetes cluster, and configure all cluster nodes' config files to use the cluster domain, such as `server: https://microk8s-cluster-domain:16443`, then GitHub actions can access cluster nodes in a round-robin way.
 
+# Secretes
+
+## Secret for pulling private images by Kubernetes
+
+To let the Microk8s Kubernetes cluster pull private images from the GitHub container registry (Packages), Kubernetes needs the credentials to authenticate with the container registry. These credentials have to be stored as a secret which can be referred to by the pod template via the [imagePullSecrets](https://kubernetes.io/docs/concepts/configuration/secret/#using-imagepullsecrets) field. 
+
+To achieve it using automation with Github actions, it involves several steps:
+
+1. generate a personal access token (classic), such as a name `ghcr_pat`, with scopes: `read:packages` and `read:org`. This token is linked to the personal account with the scope to read organization packages. 
+
+2. store the token as a repository secret in the organization repo's settings, such as `GHCR_PAT`
+
+3. in organizations [settings](https://github.com/organizations/uib-ub/settings/personal-access-tokens), we enable: `Allow access via personal access tokens (classic)`
+
+4. then, in GitHub actions jobs, we run the following command to create a secret named `regcred`, replacing <namespace> with the namespace of the Deployment object:
+
+```
+kubectl -n <namespace> create secret docker-registry regcred --docker-username=${{ github.actor }} --docker-password=${{ secrets.GHCR_PAT }} --docker-server=ghcr.io
+```
+
+5. after the successful creation of the secret, you can refer to it in the `deployment.yaml` file for the deployment to Kubernetes, eg.:
+
+```
+spec:
+  template:
+    spec:
+      containers:
+        - name: hono-api
+          image: ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest
+      imagePullSecrets:
+        - name: regcred
+```
+
+## Secret for Elasticsearch API key
+
+
 
 # Troubleshooting
 
