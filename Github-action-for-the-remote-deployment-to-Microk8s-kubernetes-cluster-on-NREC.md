@@ -44,7 +44,7 @@ server: https://158.37.65.7:16443
 
 For future work, we can set up a domain for the Microk8s Kubernetes cluster, and configure all cluster nodes' config files to use the cluster domain, such as `server: https://microk8s-cluster-domain:16443`, then GitHub actions can access cluster nodes in a round-robin way.
 
-# Secretes
+# Secrets
 
 ## Secret for pulling private images from GitHub container registry (Packages) by Kubernetes
 
@@ -56,7 +56,7 @@ To achieve it using automation with Github actions, it involves several steps:
 
 2. store the token as a repository secret in the organization repo's settings, such as `GHCR_PAT`
 
-3. in organizations [settings](https://github.com/organizations/uib-ub/settings/personal-access-tokens), we enable: `Allow access via personal access tokens (classic)`
+3. in organizations [settings](https://github.com/organizations/uib-ub/settings/personal-access-tokens), we also enable: `Allow access via personal access tokens (classic)`
 
 4. then, in GitHub actions jobs, we run the following command to create a secret named `regcred`, replacing <namespace> with the namespace of the Deployment object:
 
