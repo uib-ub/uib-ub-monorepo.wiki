@@ -2,7 +2,9 @@
 
 Clients can use [kubectl(command line tool)](https://kubernetes.io/docs/reference/kubectl/) to talk to the secure port of the API server (16443) of the Microk8s Kubernetes cluster, and in order to do it, we need to open port 16443 on NREC [Security Groups](https://dashboard.nrec.no/dashboard/project/security_groups/).
 
-# Set up kube config as a secret for Github actions to access Microk8s Kubernetes cluster
+# Secrets
+
+## Set up kube config as a secret for Github actions to access Microk8s Kubernetes cluster
 
 For configuration, kubectl looks for a file named config in the $HOME/.kube directory. 
 
@@ -44,7 +46,6 @@ server: https://158.37.65.7:16443
 
 For future work, we can set up a domain for the Microk8s Kubernetes cluster, and configure all cluster nodes' config files to use the cluster domain, such as `server: https://microk8s-cluster-domain:16443`, then GitHub actions can access cluster nodes in a round-robin way.
 
-# Secrets
 
 ## Secret for pulling private images from GitHub container registry (Packages) by Kubernetes
 
