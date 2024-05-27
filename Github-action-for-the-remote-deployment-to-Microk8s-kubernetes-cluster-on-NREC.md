@@ -46,7 +46,7 @@ For future work, we can set up a domain for the Microk8s Kubernetes cluster, and
 
 # Secretes
 
-## Secret for pulling private images by Kubernetes
+## Secret for pulling private images from GitHub container registry (Packages) by Kubernetes
 
 To let the Microk8s Kubernetes cluster pull private images from the GitHub container registry (Packages), Kubernetes needs the credentials to authenticate with the container registry. These credentials have to be stored as a secret which can be referred to by the pod template via the [imagePullSecrets](https://kubernetes.io/docs/concepts/configuration/secret/#using-imagepullsecrets) field. 
 
