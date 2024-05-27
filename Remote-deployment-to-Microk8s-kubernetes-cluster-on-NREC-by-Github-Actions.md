@@ -109,7 +109,7 @@ spec:
         - name: regcred
 ```
 
-# Apply the resources using Customize
+# Apply the resources using Kustomize
 
 To deploy resources to kubernetes cluster, we run command below in Github actions:
 
