@@ -118,6 +118,8 @@ kubectl apply -k microk8s-hono-api/dev -n hono-api-dev
 ```
 
 See example of deployment to `dev` environment of Hono API: [.github/workflows/cicd-deploy-hono-api-dev.yaml](https://github.com/uib-ub/uib-ub-monorepo/blob/main/.github/workflows/cicd-deploy-hono-api-dev.yaml)
+
+After the deployment of the resources, we can access Hono API by [https://hono-api.testdu.uib.no/dev](https://hono-api.testdu.uib.no/dev).
  
 
 # Troubleshooting
