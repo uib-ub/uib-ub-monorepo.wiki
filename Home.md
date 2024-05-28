@@ -11,3 +11,5 @@ Welcome to the uib-ub-monorepo wiki!
 4. [Hono API deployment to Kubernetes with Kustomize](https://github.com/uib-ub/uib-ub-monorepo/wiki/Hono-API-deployment-to-Kubernetes-with-Kustomize)
 
 5. [Remote deployment to Microk8s kubernetes cluster on NREC by Github Actions](https://github.com/uib-ub/uib-ub-monorepo/wiki/Remote-deployment-to-Microk8s-kubernetes-cluster-on-NREC-by-Github-Actions)
+
+6. [Github action workflows for Hono API](https://github.com/uib-ub/uib-ub-monorepo/wiki/Github-action-workflows-for-Hono-API)
