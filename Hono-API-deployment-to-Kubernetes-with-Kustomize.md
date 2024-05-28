@@ -180,6 +180,65 @@ This `microk8s-hono-api/dev/kustomization.yaml` file loads the resources from th
 
 In this way, we can further easily manage different environments and developments to, for example, development, testing, and production.
 
+## A simple example for modifying `base` configurations by `dev` overlay
+
+Here is an example of `ingress.yaml` in `base` and `ingress.yaml` in `dev`:
+
+in `base`, the `ingress.yaml` has the host using domain api.ub.uib.no: 
+
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hono-api-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+  # nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  tls:
+    - hosts:
+        - api.ub.uib.no
+      secretName: hono-api-ingress-tls
+  rules:
+    - host: api.ub.uib.no
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hono-api
+                port:
+                  number: 80
+```
+
+while, in `dev`, the `ingress.yaml` has the modified host using domain `api-dev.testdu.uib.no`, which can be considered as a patch to the host defined in `base`´s `ingress.yaml`.
+
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hono-api-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+  tls:
+    - hosts:
+        - api-dev.testdu.uib.no
+      secretName: hono-api-ingress-tls
+  rules:
+    - host: api-dev.testdu.uib.no
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hono-api
+                port:
+                  number: 80
+```
+
 ## Apply the resources using Kustomize 
 
 With **base and overlays** structure in place, we can deploy the resources with the overlay by running, for example, for `dev` environment:
