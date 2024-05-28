@@ -2,15 +2,126 @@
 
 To deploy Hono API to the Kubernetes cluster, resources and configurations have been implemented in [microk8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/microk8s-hono-api) folder, including:
 
-`deployment.yaml`: a [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) can create a ReplicaSet to bring up Pods in the cluster.
+##  `config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
 
-`config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
+For example, assume that we define `ConfigMap` having the name `hono-api-config` with the following non-confidential data as environment variables:
 
-`service.yaml`: a [Service](https://kubernetes.io/docs/concepts/services-networking/service/) is a method for exposing a network application that is running as one or more Pods in the cluster.
+```
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hono-api-config
+data:
+  namespace: "default"
+  node_env: "production"
+  es_host: "https://search.ub.uib.no"
+```
 
-`ingress.yaml`: an [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) manages external access to the services in a cluster, typically HTTP. It exposes HTTP and HTTPS routes from outside the cluster to services within the cluster. Traffic routing is controlled by rules defined on the Ingress resource.
+## `deployment.yaml`: a [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) can create a ReplicaSet to bring up Pods in the cluster.
 
-`namespace.yaml`: a [Namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) provides a mechanism for isolating groups of resources within a single cluster.
+For example, assume that we create a `deployment.yaml` for hono-api that uses the three environment variables defined in `config.yaml`:
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hono-api
+  labels:
+    app: hono-api
+spec:
+  selector:
+    matchLabels:
+      app: hono-api
+  template:
+    spec:
+      containers:
+        - name: hono-api
+          image: ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest
+          imagePullPolicy: Always
+          env:
+            - name: NAMESPACE
+              valueFrom:
+                configMapKeyRef:
+                  name: hono-api-config
+                  key: namespace
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: hono-api-config
+                  key: node_env
+            - name: ES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: hono-api-config
+                  key: es_host
+          ports:
+            - containerPort: 3009
+      imagePullSecrets:
+        - name: regcred
+```
+
+Here, we pull the image `ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest` from private Github container registry with `imagePullSecrets` `regcred` (Kubernetes secret `regcred` is created in Github actions jobs). We also use the name `hono-api` for names of the deployment, labels, selector, and container name.
+
+
+## `service.yaml`: a [Service](https://kubernetes.io/docs/concepts/services-networking/service/) is a method for exposing a network application that is running as one or more Pods in the cluster.
+
+For example, we define a service having the name `hono-api`, using `type: ClusterIP` with http TCP protocol mapping from port 80 of the service within the Kubernetes cluster to port 3009 of the machine where Kubernetes is running. The service is linked by `selector` defined in the deployment.yaml
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: hono-api
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 3009
+  selector:
+    app: hono-api
+```
+
+## `ingress.yaml`: an [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) manages external access to the services in a cluster, typically HTTP. It exposes HTTP and HTTPS routes from outside the cluster to services within the cluster. Traffic routing is controlled by rules defined on the Ingress resource.
+
+For example, the defined `Ingress` below having a name `hono-api-ingress`, and use `lets-encrypt` for certificate authority. The domain is `api.ub.uib.no`. This `Ingress` connects to the service `hono-api` defined in `service.yaml`.
+
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hono-api-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+  tls:
+    - hosts:
+        - api.ub.uib.no
+      secretName: hono-api-ingress-tls
+  rules:
+    - host: api.ub.uib.no
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hono-api
+                port:
+                  number: 80
+```
+
+## `namespace.yaml`: a [Namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) provides a mechanism for isolating groups of resources within a single cluster.
+
+For example, we create a namespace `hono-api-prod`:
+
+```
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hono-api-prod
+```
 
 # Kustomize tool
 
