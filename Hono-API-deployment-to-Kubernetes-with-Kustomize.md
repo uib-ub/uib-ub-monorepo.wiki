@@ -65,7 +65,7 @@ Here, we pull the image `ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest` from 
 
 ## `service.yaml`: a [Service](https://kubernetes.io/docs/concepts/services-networking/service/) is a method for exposing a network application that is running as one or more Pods in the cluster.
 
-For example, we define a service having the name `hono-api`, using `type: ClusterIP` with http TCP protocol mapping from port 80 of the service within the Kubernetes cluster to port 3009 of the machine where Kubernetes is running. The service is linked by `selector` defined in the deployment.yaml
+For example, we define a service having the name `hono-api`, using `type: ClusterIP` with http TCP protocol to expose port 80 of the application `hono-api` running in the Kubernetes cluster to a target port 3009 of the machine where Kubernetes is running. The service is linked by `selector` defined in the deployment.yaml
 
 ```
 apiVersion: v1
