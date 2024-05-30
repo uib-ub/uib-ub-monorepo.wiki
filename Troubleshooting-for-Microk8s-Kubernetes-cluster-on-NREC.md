@@ -289,3 +289,7 @@ cali82047bbedb0@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOW
 cali717ecdeb0c4@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
 cali58b75994b0b@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
 ```
+
+`vxlan.calico` is a VXLAN network device used by Calico for overlay networking across multiple nodes. VXLAN is a network overlay technology that allows for the creation of a Layer 2 network on top of a Layer 3 network. It is commonly used in cloud computing environments to enable large-scale multi-tenant environments.
+
+So, the docker_gwbridge network used by docker and the vxlan.calico network used by Microk8s have a conflict.
