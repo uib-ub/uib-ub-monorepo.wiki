@@ -268,8 +268,10 @@ Ps, we have to ensure that in the end, we have addons including below for the cl
     rbac                 # (core) Role-Based Access Control for authorisation
 ```
 
-**If the problem still exists, then it might be due to docker and docker swarm network (docker_gwbridge) having conflicts with Microk8s' calico, so we need to disable docker swarm and remove the docker swarm network (docker_gwbridge). **
-
+```
+If the problem still exists, then it might be due to docker and docker swarm network (docker_gwbridge)
+having conflicts with Microk8s' calico, so we need to disable docker swarm and remove the docker swarm network (docker_gwbridge).
+```
 
 Note: to check the network interfaces of the host:
 ```
