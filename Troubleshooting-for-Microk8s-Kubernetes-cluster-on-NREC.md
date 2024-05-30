@@ -268,3 +268,22 @@ Ps, we have to ensure that in the end, we have addons including below for the cl
     rbac                 # (core) Role-Based Access Control for authorisation
 ```
 
+**If the problem still exists, then it might be due to docker and docker swarm network (docker_gwbridge) having conflicts with Microk8s' calico, so we need to disable docker swarm and remove the docker swarm network (docker_gwbridge). **
+
+
+Note: to check the network interfaces of the host:
+```
+> ip -c -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+eth0             UP             fa:16:3e:11:2b:5c <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali4b758e717db@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali1e53915acba@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali38f73f8377a@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali8a16fe0ab17@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali4dedbda4352@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali00024db6c64@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+vxlan.calico     UNKNOWN        66:4e:a0:05:ff:74 <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali82047bbedb0@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali717ecdeb0c4@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+cali58b75994b0b@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOWER_UP>
+```
