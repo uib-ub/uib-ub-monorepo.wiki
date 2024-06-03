@@ -241,6 +241,30 @@ PING google.com (172.217.21.174): 56 data bytes
 round-trip min/avg/max = 7.749/7.803/7.860 ms
 ```
 
+```
+/ # nslookup google.com
+Server:		10.152.183.10
+Address:	10.152.183.10:53
+
+Non-authoritative answer:
+Name:	google.com
+Address: 173.194.73.100
+Name:	google.com
+Address: 173.194.73.101
+Name:	google.com
+Address: 173.194.73.139
+Name:	google.com
+Address: 173.194.73.113
+Name:	google.com
+Address: 173.194.73.102
+Name:	google.com
+Address: 173.194.73.138
+
+Non-authoritative answer:
+Name:	google.com
+Address: 2a00:1450:400f:804::200e
+```
+
 If we cannot transmit packets and have packet loss, one possible reason could be from Microk8s addon dns(CoreDNS).
 So, we can try to disable dns addon, and then re-enable it, then see if you can fix the communication problem.
 
