@@ -15,3 +15,5 @@ Welcome to the uib-ub-monorepo wiki!
 6. [Github action workflows for Hono API](https://github.com/uib-ub/uib-ub-monorepo/wiki/Github-action-workflows-for-Hono-API)
 
 7. [Metricbeat monitoring for Microk8s Kubernetes cluster](https://github.com/uib-ub/uib-ub-monorepo/wiki/Metricbeat-monitoring-for-Kubernetes)
+
+8. [Debug Docker image during building process](https://github.com/uib-ub/uib-ub-monorepo/wiki/Debug-Docker-image-during-building-process)
