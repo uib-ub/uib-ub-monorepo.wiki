@@ -76,30 +76,28 @@ Building the report tarball
   Report tarball is at /var/snap/microk8s/6750/inspection-report-20240523_161839.tar.gz
 ```
 
-
-
 ## Logs of app/pods
 
 If a pod is not behaving as expected, the first port of call should be the logs.
 
 ```
-> kubectl get deploy -n prod -o wide
-NAME       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                             SELECTOR
-hono-api   3/3     3            3           3d19h   hono-api     ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest   app=hono-api
+> kubectl get deploy -n hono-api-dev -o wide
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                             SELECTOR
+hono-api   3/3     3            3           16d   hono-api     ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest   app=hono-api
 ```
 
 ```
-> kubectl get pod -n prod -o wide
-NAME                       READY   STATUS    RESTARTS   AGE     IP             NODE                 NOMINATED NODE   READINESS GATES
-hono-api-75cb9757f-k72cn   1/1     Running   0          3d18h   10.1.6.223     server-test-node-03   <none>           <none>
-hono-api-75cb9757f-gh7f5   1/1     Running   0          3d18h   10.1.177.224   server-test-node-02   <none>           <none>
-hono-api-75cb9757f-hbxcq   1/1     Running   0          3d18h   10.1.255.161   server-test-node-01   <none>           <none>
+> kubectl get pod -n hono-api-dev -o wide
+NAME                        READY   STATUS    RESTARTS        AGE     IP            NODE               NOMINATED NODE   READINESS GATES
+hono-api-54b78fdc5d-s7lgq   1/1     Running   1 (5h14m ago)   6h22m   10.1.27.12    hono-api-prod-02   <none>           <none>
+hono-api-54b78fdc5d-4nj55   1/1     Running   1 (5h9m ago)    6h22m   10.1.56.126   hono-api-prod-03   <none>           <none>
+hono-api-54b78fdc5d-hl9nh   1/1     Running   1 (5h19m ago)   6h21m   10.1.53.175   hono-api-prod-01   <none>           <none>
 ```
 
 Then, check the log of the app:
 
 ```
-> kubectl logs -f -n prod -l app=hono-api
+> kubectl logs -f -n hono-api-dev -l app=hono-api
 GET  /legacy/groups/:source
 GET  /legacy/groups/:source/:id
 GET  /admin/ingest
@@ -132,10 +130,10 @@ GET  /ns/shacl/context.json
 GET  /openapi
 ```
 
-Or, check the log of pod:
+Or, check the log of a pod:
 
 ```
-kubectl logs -f -n prod hono-api-75cb9757f-k72cn
+kubectl logs -f -n hono-api-dev hono-api-54b78fdc5d-s7lgq
 GET  /
 GET  /items
 GET  /items/:id
@@ -165,6 +163,34 @@ GET  /ns/ubbont/context.json
 GET  /ns/shacl/context.json
 GET  /openapi
 
+```
+
+## Rolling restart a deployment
+
+Check deployment for all namespaces:
+
+```
+kubectl get deployment --all-namespaces
+NAMESPACE                         NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+cert-manager                      cert-manager-webhook      1/1     1            1           6h28m
+kube-system                       metrics-server            1/1     1            1           7d8h
+cert-manager                      cert-manager-cainjector   1/1     1            1           6h28m
+cattle-system                     rancher-webhook           1/1     1            1           22d
+cert-manager                      cert-manager              1/1     1            1           6h28m
+cattle-provisioning-capi-system   capi-controller-manager   1/1     1            1           22d
+kube-system                       coredns                   1/1     1            1           11d
+cattle-fleet-system               fleet-controller          1/1     1            1           22d
+kube-system                       calico-kube-controllers   1/1     1            1           26d
+cattle-fleet-system               gitjob                    1/1     1            1           22d
+hono-api-dev                      hono-api                  3/3     3            3           16d
+cattle-system                     rancher                   3/3     3            3           22d
+cattle-fleet-local-system         fleet-agent               1/1     1            1           3h5m
+```
+
+For example, if we want to restart the deployment `hono-api`, then we run 
+
+```
+kubectl rollout restart deployment/hono-api -n hono-api-dev   
 ```
 
 ## Debug communication between pods
