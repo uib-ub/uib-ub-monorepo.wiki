@@ -193,6 +193,21 @@ For example, if we want to restart the deployment `hono-api`, then we run
 kubectl rollout restart deployment/hono-api -n hono-api-dev   
 ```
 
+## Scale a deployment 
+
+Take hono-api as an example, to scale the deployment down to 0 replicas (to stop the deployment),
+
+```
+kubectl scale deployment/hono-api --replicas=0 -n hono-api-dev 
+
+```
+
+or, scale up to 3 replicas:
+
+```
+kubectl scale deployment/hono-api --replicas=3 -n hono-api-dev 
+```
+
 ## Debug communication between pods
 
 Sometimes, the problem is that pods (or cluster nodes) cannot communicate with each other. So, to test communication, we can create debug pods on each NREC instance, eg.:
