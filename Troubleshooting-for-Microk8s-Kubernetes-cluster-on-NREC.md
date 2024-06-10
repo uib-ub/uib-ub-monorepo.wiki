@@ -208,6 +208,26 @@ or, scale up to 3 replicas:
 kubectl scale deployment/hono-api --replicas=3 -n hono-api-dev 
 ```
 
+## Display resource (CPU/memory) metrics
+
+For example:
+
+```
+> kubectl top node
+NAME               CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%
+hono-api-prod-01   276m         13%    4714Mi          62%
+hono-api-prod-02   252m         12%    4302Mi          56%
+hono-api-prod-03   311m         15%    4709Mi          62%
+```
+
+```
+> kubectl top pod -n hono-api-dev
+NAME                        CPU(cores)   MEMORY(bytes)
+hono-api-54b78fdc5d-4nj55   1m           182Mi
+hono-api-54b78fdc5d-hl9nh   1m           181Mi
+hono-api-54b78fdc5d-s7lgq   1m           174Mi
+```
+
 ## Debug communication between pods
 
 Sometimes, the problem is that pods (or cluster nodes) cannot communicate with each other. So, to test communication, we can create debug pods on each NREC instance, eg.:
