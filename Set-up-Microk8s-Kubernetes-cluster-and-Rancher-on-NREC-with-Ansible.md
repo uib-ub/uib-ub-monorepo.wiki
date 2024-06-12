@@ -38,6 +38,11 @@ In `microk8s/task/main.yml`, the user can see the main structure of the role wit
   when:
     - setup_rancher | default (false) | bool
     - ansible_default_ipv4.address == hostvars[play_hosts[0]].ansible_host
+
+- include_tasks: install-metricbeat.yml
+  when:
+    - install_metricbeat | default (false) | bool
+    - ansible_default_ipv4.address == hostvars[play_hosts[0]].ansible_host
 ```
 ## Ansible inventory
 
@@ -110,3 +115,10 @@ After finishing all 6 steps above, we can deploy Rancher (with the default usern
 
 `ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e setup_rancher=true`
 
+8. Deploy Metricbeat on Microk8s Kubernetes cluster
+
+* Run: `microk8s enable metrics-server` on one of the cluster nodes
+
+* Then run:
+
+`ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e install_metricbeat=true`
