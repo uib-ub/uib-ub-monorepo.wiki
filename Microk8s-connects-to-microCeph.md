@@ -1,0 +1,46 @@
+# Connect MicroK8s cluster to existing MicroCeph cluster
+
+1. make sure the rbd kernel module is loaded
+
+```
+sudo modprobe rbd
+```
+
+2. Enable rook-ceph
+
+```
+sudo microk8s enable rook-ceph
+```
+
+3. Add rook-release repo
+
+```
+sudo microk8s helm3 repo add rook-release https://charts.rook.io/release
+```
+
+4. Connect MicroK8s with any external Ceph cluste
+
+```
+sudo microk8s connect-external-ceph --ceph-conf /var/snap/microceph/current/conf/ceph.conf --keyring /var/snap/microceph/current/conf/ceph.keyring --rbd-pool microk8s-rbd
+```
+
+After running the command, it shows:
+```
+=================================================
+
+Successfully imported external Ceph cluster. You can now use the following storageclass
+to provision PersistentVolumes using Ceph CSI:
+
+NAME       PROVISIONER                  RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+ceph-rbd   rook-ceph.rbd.csi.ceph.com   Delete          Immediate           true                   1s
+```
+
+5. testing
+
+```
+kubectl --namespace rook-ceph get pods -l "app=rook-ceph-operator"
+```
+
+```
+kubectl --namespace rook-ceph-external get cephcluster
+```
