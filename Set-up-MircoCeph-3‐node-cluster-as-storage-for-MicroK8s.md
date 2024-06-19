@@ -69,3 +69,7 @@ ansible-playbook setup-microceph.yml --vault-id ../secrets/api -e group=prod -i 
 ```
 ansible-playbook setup-microceph.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e create_microceph_cluster=true
 ```
+
+# References
+
+1. [MicroCeph Multi-node install](https://canonical-microceph.readthedocs-hosted.com/en/reef-stable/tutorial/multi-node/)
