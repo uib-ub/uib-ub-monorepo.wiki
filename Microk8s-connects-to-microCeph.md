@@ -1,5 +1,11 @@
 # Connect MicroK8s cluster to existing MicroCeph cluster
 
+## Set up with Ansible
+
+See: **Connect existing MicroCeph cluster** section in [Set up Microk8s Kubernetes cluster and Rancher on NREC with Ansible](https://github.com/uib-ub/uib-ub-monorepo/wiki/Set-up-Microk8s-Kubernetes-cluster-and-Rancher-on-NREC-with-Ansible).
+
+## Set up manually
+
 1. make sure the rbd kernel module is loaded
 
 ```
