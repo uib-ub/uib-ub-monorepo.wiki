@@ -20,4 +20,6 @@ Welcome to the uib-ub-monorepo wiki!
 
 9. [Import existing Microk8s cluster into Rancher](https://github.com/uib-ub/uib-ub-monorepo/wiki/Import-existing-Microk8s-cluster-into-Rancher)
 
-10. [Microk8s connects to microCeph](https://github.com/uib-ub/uib-ub-monorepo/wiki/Microk8s-connects-to-microCeph)
+10. [Set up MircoCeph 3‐node cluster as storage for MicroK8s](https://github.com/uib-ub/uib-ub-monorepo/wiki/Set-up-MircoCeph-3%E2%80%90node-cluster-as-storage-for-MicroK8s)
+
+11. [Microk8s connects to microCeph](https://github.com/uib-ub/uib-ub-monorepo/wiki/Microk8s-connects-to-microCeph)
