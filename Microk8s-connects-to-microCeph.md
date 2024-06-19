@@ -50,3 +50,7 @@ kubectl --namespace rook-ceph get pods -l "app=rook-ceph-operator"
 ```
 kubectl --namespace rook-ceph-external get cephcluster
 ```
+
+# References
+
+1. [HowTo setup MicroK8s with (Micro)Ceph storage](https://microk8s.io/docs/how-to-ceph)
