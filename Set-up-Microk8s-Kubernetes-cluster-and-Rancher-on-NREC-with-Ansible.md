@@ -122,3 +122,11 @@ After finishing all 6 steps above, we can deploy Rancher (with the default usern
 * Then run:
 
 `ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e install_metricbeat=true`
+
+9. Connect existing MicroCeph cluster 
+
+Run:
+
+```
+`ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e connect_microceph=true`
+```
