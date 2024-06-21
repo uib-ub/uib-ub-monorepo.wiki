@@ -377,4 +377,17 @@ cali58b75994b0b@if3 UP             ee:ee:ee:ee:ee:ee <BROADCAST,MULTICAST,UP,LOW
 
 `vxlan.calico` is a VXLAN network device used by Calico for overlay networking across multiple nodes. VXLAN is a network overlay technology that allows for the creation of a Layer 2 network on top of a Layer 3 network. It is commonly used in cloud computing environments to enable large-scale multi-tenant environments.
 
-So, the docker_gwbridge network used by docker and the vxlan.calico network used by Microk8s have a conflict.
+So, the docker_gwbridge network used by docker and the vxlan.calico network used by Microk8s has a conflict.
+
+## Rancher
+
+Rancher might have problems between nodes. Try scale replicas down to 1 to see if Rancher can run successfully:
+
+```
+kubectl scale deployment/rancher -n cattle-system --replicas=1
+```
+
+If it can run successfully, then Go to Rancher UI to scale up to 2 and 3, meanwhile checking logs:
+
+<img width="1516" alt="Screenshot 2024-06-21 at 11 24 57" src="https://github.com/uib-ub/uib-ub-monorepo/assets/18484305/4a196b85-fc95-4f5d-aaa5-a48be1f4cc8e">
+
