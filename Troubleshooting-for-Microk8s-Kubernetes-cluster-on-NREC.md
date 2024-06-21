@@ -387,6 +387,12 @@ Rancher might have problems between nodes. Try scale replicas down to 1 to see i
 kubectl scale deployment/rancher -n cattle-system --replicas=1
 ```
 
+note: check the pods of rancher by running:
+
+```
+kubectl describe pod -l app=rancher -n cattle-system
+```
+
 If it can run successfully, then Go to Rancher UI to scale up to 2 and 3, meanwhile checking logs:
 
 <img width="1516" alt="Screenshot 2024-06-21 at 11 24 57" src="https://github.com/uib-ub/uib-ub-monorepo/assets/18484305/4a196b85-fc95-4f5d-aaa5-a48be1f4cc8e">
