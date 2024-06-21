@@ -43,6 +43,15 @@ In `microk8s/task/main.yml`, the user can see the main structure of the role wit
   when:
     - install_metricbeat | default (false) | bool
     - ansible_default_ipv4.address == hostvars[play_hosts[0]].ansible_host
+
+- include_tasks: install-filebeat.yml
+  when:
+    - install_filebeat | default (false) | bool
+    - ansible_default_ipv4.address == hostvars[play_hosts[0]].ansible_host
+
+- include_tasks: connect-microceph.yml
+  when: connect_microceph | default (false) | bool
+
 ```
 ## Ansible inventory
 
@@ -123,7 +132,13 @@ After finishing all 6 steps above, we can deploy Rancher (with the default usern
 
 `ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e install_metricbeat=true`
 
-9. Connect existing MicroCeph cluster 
+9. Deploy filebeat on Microk8s Kubernetes cluster
+
+Run:
+
+`ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e install_filebeat=true`
+
+10. Connect existing MicroCeph cluster 
 
 Run:
 
