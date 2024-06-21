@@ -5,7 +5,13 @@ To monitor Microk8s Kubernetes cluster on NREC, we can run Metricbeat on Kuberne
 
 We deploy Metricbeat as a [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) to ensure that there’s a running instance on each node of the cluster.
 
-## Download the official manifest file
+## Deploy Metricbeat on Microk8s Kubernetes cluster with Ansible
+
+We have implemented Ansible tasks in **microk8s** role in [microk8s-NREC-deployment](https://github.com/uib-ub/microk8s-NREC-deployment) repo to deploy Metricbeat
+
+## Set up Manually 
+
+1. Download the official manifest file
 
 
 On one of the Microk8s nodes, we run the following command to download manifests for the deployment of Metricbeat on Kubernetes.
@@ -15,9 +21,9 @@ Note: the version number should be at least the same as the version of the Elast
 curl -L -O https://raw.githubusercontent.com/elastic/beats/8.12/deploy/kubernetes/metricbeat-kubernetes.yaml
 ```
 
-## Configuration
+2. Configuration
 
-### Connection to Elasticsearch cluster
+a. Connection to Elasticsearch cluster
 
 To let Metricbeat send events to our Elasticsearch cluster, https://observe.ub.uib.no, for observation, in the download manifest file, we need to edit the following parameters:
 
@@ -34,7 +40,7 @@ Note: we need to give the corresponding password of `elastic` username for the E
   value: changeme
 ```
 
-### Setting for proper tolerations
+b. Setting for proper tolerations
 
 We run Metricbeat on Microk8s control plane nodes, so we may need to update the Daemonset spec to include proper tolerations:
 
@@ -53,7 +59,7 @@ spec:
 ...
 ```
 
-## Deploy
+c. Deploy
 
 To deploy Metricbeat to Kubernetes, run:
 
