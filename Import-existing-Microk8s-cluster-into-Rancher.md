@@ -31,6 +31,39 @@ rules:
   verbs: ["*"]
 ```
 
+* troubleshooting
+
+if applying the manifests has issues, the try applying following manifests instead:
+
+```
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cattle-admin-binding
+  namespace: cattle-system
+subjects:
+- kind: ServiceAccount
+  name: cattle
+  namespace: cattle-system
+roleRef:
+  kind: ClusterRole
+  name: cattle-admin
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cattle-admin
+rules:
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]
+- nonResourceURLs: ["*"]
+  verbs: ["*"]
+```
+
 # Import existing Microk8s Clusters by Rancher UI
 
 Go to `Cluster Management`, click the `Import Existing` button, and choose `Generic`. 
