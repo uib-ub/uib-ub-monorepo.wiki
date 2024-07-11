@@ -18,13 +18,15 @@ sudo modprobe rbd
 sudo microk8s enable rook-ceph
 ```
 
+Then, we need to wait for pod `rook-ceph-operator` in namespace `rook-ceph` to be ready/active
+
 3. Add rook-release repo
 
 ```
 sudo microk8s helm3 repo add rook-release https://charts.rook.io/release
 ```
 
-4. Connect MicroK8s with any external Ceph cluste
+4. Connect MicroK8s with any external Ceph cluster
 
 ```
 sudo microk8s connect-external-ceph --ceph-conf /var/snap/microceph/current/conf/ceph.conf --keyring /var/snap/microceph/current/conf/ceph.keyring --rbd-pool microk8s-rbd
