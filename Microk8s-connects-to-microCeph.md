@@ -18,7 +18,7 @@ sudo modprobe rbd
 sudo microk8s enable rook-ceph
 ```
 
-Then, we need to wait for pod `rook-ceph-operator` in namespace `rook-ceph` to be ready/active
+Then, we need to wait for pod `rook-ceph-operator` in namespace `rook-ceph` to be ready/active.
 
 3. Add rook-release repo
 
