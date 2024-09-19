@@ -1,6 +1,154 @@
-# Resources and Configurations
+# [Kustomize - Kubernetes native configuration management](https://kustomize.io/)
 
-To deploy Hono API to the Kubernetes cluster, resources and configurations have been implemented in [k8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/k8s-hono-api) folder, including:
+Suppose we want to deploy an application to Kubernetes and we want to have multiple environments i.e. dev, test, prod etc. 
+In each environment, we might have different configurations for the deployments. Then, we need to customize the deployments for the
+requirements of the respective environment. 
+
+To achieve this, [Kustomize](https://kustomize.io) can be used to handle deployment processes across different environments. It is an open-source configuration management tool for Kubernetes, and it allows us to define and manage Kubernetes objects such as deployments, services, configMaps, etc for multiple environments without modifying the original YAML files.
+
+Kustomize has two key concepts: 
+
+- Base
+- Overlays
+
+With Kustomize, we can reuse the base files (YAMLs) across all environments, and then overlay (patches) specifications can be used for each of those environments. Overlaying is the process of creating a customized version of the manifest file. See an example in the figure below:
+
+<img width="917" alt="kustomize" src="https://github.com/user-attachments/assets/510eae6f-dd91-4349-a758-3cbd4df763ee">
+
+Here, a base is a directory with a kustomization.yaml, which contains a set of Kubernetes manifests. An overlay is a directory with a kustomization.yaml that refers to other kustomization manifests as its bases.
+Overlays help manage different environments like development, test, and production, where we might need to tweak a few configurations while sharing a common base. Using this Environment-Specific-Customizations approach, we can have different overlays for different environments that modify base configurations without duplicating code.
+
+## Kubernetes manifests
+
+To deploy Hono API to the Kubernetes cluster, Kubernetes manifests have been implemented in [k8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/k8s-hono-api) folder. We have a `hono-api-base` directory having a set of Kubernetes manifests with a `kustomization.yaml` file, and a `hono-api-dev` directory, which is an overlay directory having modified configurations defined in `hono-api-base` resources so that they are specifically used for the `hono-api-base` environment. Also, overlays `hono-api-test` and `hono-api-prod` are for the test and production environments, respectively
+
+```
+├── hono-api-base
+│   ├── config.yaml
+│   ├── deployment.yaml
+│   ├── ingress.yaml
+│   ├── kustomization.yaml
+│   └── service.yaml
+├── hono-api-dev
+│   ├── config.yaml
+│   ├── deployment.yaml
+│   ├── ingress.yaml
+│   ├── kustomization.yaml
+│   └── namespace.yaml
+├── hono-api-prod
+│   ├── config.yaml
+│   ├── deployment.yaml
+│   ├── ingress.yaml
+│   ├── kustomization.yaml
+│   └── namespace.yaml
+└── hono-api-test
+    ├── config.yaml
+    ├── deployment.yaml
+    ├── ingress.yaml
+    ├── kustomization.yaml
+    └── namespace.yaml
+
+```
+
+The `k8s-hono-api/hono-api-base/kustomization.yaml` file includes all its resources implemented in `hono-api-base` directory:
+
+```
+resources:
+  - config.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - service.yaml
+```
+
+Now, take `hono-api-dev` as an example, the `k8s-hono-api/hono-api-dev/kustomization.yaml` file specifies:
+
+1. resources from a base directory
+2. modifications or patches to the base resources
+
+that is,
+
+```
+resources:
+  - ../hono-api-base
+  - namespace.yaml
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+patches:
+  - path: config.yaml
+  - path: deployment.yaml
+  - path: ingress.yaml
+```
+
+This `k8s-hono-api/hono-api-dev/kustomization.yaml` file loads the resources from the `hono-api-base` directory and applies the patches.
+In this way, we can further easily manage different environments and developments to, for example, test development, test, and production.
+
+## A simple example for modifying `hono-api-base` kubernetes manifests by the `hono-api-dev` overlay
+Here is an example of `ingress.yaml` in `hono-api-base` and `ingress.yaml` in `hono-api-dev`.
+
+In `hono-api-base`, the `ingress.yaml` has the host using domain `api.ub.uib.no`:
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hono-api-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+  tls:
+    - hosts:
+        - api.ub.uib.no
+      secretName: hono-api-ingress-tls
+  rules:
+    - host: api.ub.uib.no
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hono-api
+                port:
+                  number: 80
+```
+
+while, in `hono-api-dev`, the `ingress.yaml` has the modified host using domain `api-dev.testdu.uib.no`, which can be considered as a patch to the host defined in `hono-api-base`´s `ingress.yaml`.
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hono-api-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: lets-encrypt
+spec:
+  tls:
+    - hosts:
+        - api-dev.testdu.uib.no
+      secretName: hono-api-ingress-tls
+  rules:
+    - host: api-dev.testdu.uib.no
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hono-api
+                port:
+                  number: 80
+```
+
+## Apply the resources using Kustomize 
+
+With **base and overlays** structure in place, we can deploy the resources with the overlay by running, for example, for `hono-api-dev` environment:
+
+```
+kubectl apply -k k8s-hono-api/hono-api-dev -n hono-api-dev
+```
+
+Note: `-n hono-api-dev` specifies the namespace to apply the resources in the Kubernetes cluster.
+
+We can run this command in GitHub actions to deploy Hono API to Microk8s Kubernetes cluster on NREC, see [WIKI:Remote deployment to Microk8s kubernetes cluster on NREC by Github Actions](https://github.com/uib-ub/uib-ub-monorepo/wiki/Remote-deployment-to-Microk8s-kubernetes-cluster-on-NREC-by-Github-Actions)
 
 ##  `config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
 
@@ -123,130 +271,3 @@ metadata:
   name: hono-api-prod
 ```
 
-# Kustomize tool
-
-[Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) is a tool for customizing Kubernetes configurations. Since 1.14, Kubectl also supports the management of Kubernetes objects.
-
-## Base and overlays structure
-
-Kustomize has the concepts of bases and overlays. A base is a directory with a kustomization.yaml, which contains a set of resources and associated customization. An overlay is a directory with a kustomization.yaml that refers to other kustomization directories as its bases.
-Overlays are helpful for managing different environments like development, staging, and production, where you might need to tweak a few configurations while sharing a common base. Using this Environment-Specific-Customizations approach, we can have different overlays for different environments that modify base configurations without duplicating code.
-
-For example, in [microk8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/microk8s-hono-api) folder, we have a `base` directory having a set of resources with a `kustomization.yaml` file, and a `dev` directory, which is an overlay directory having modified configurations defined in `base` resources so that they are specifically used for the `dev` environment:
-
-```
-microk8s-hono-api/
-├── base
-│   ├── config.yaml
-│   ├── deployment.yaml
-│   ├── ingress.yaml
-│   ├── kustomization.yaml
-│   └── service.yaml
-└── dev
-    ├── config.yaml
-    ├── deployment.yaml
-    ├── ingress.yaml
-    ├── kustomization.yaml
-    └── namespace.yaml
-```
-The `microk8s-hono-api/base/kustomization.yaml` file includes all its resources implemented in `base` directory:
-
-```
-resources:
-  - config.yaml
-  - deployment.yaml
-  - ingress.yaml
-  - service.yaml
-```
-
-The `microk8s-hono-api/dev/kustomization.yaml` file specifies 
-
-1. resources from a base directory
-2. modifications or patches to the base resources
-
-For example:
-
-```
-resources:
-  - ../base
-
-patchesStrategicMerge:
-  - config.yaml
-  - deployment.yaml
-  - ingress.yaml
-```
-
-This `microk8s-hono-api/dev/kustomization.yaml` file loads the resources from the ../base directory and applies the patches.
-
-In this way, we can further easily manage different environments and developments to, for example, development, testing, and production.
-
-## A simple example for modifying `base` configurations by `dev` overlay
-
-Here is an example of `ingress.yaml` in `base` and `ingress.yaml` in `dev`:
-
-in `base`, the `ingress.yaml` has the host using domain api.ub.uib.no: 
-
-```
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: hono-api-ingress
-  annotations:
-    cert-manager.io/cluster-issuer: lets-encrypt
-  # nginx.ingress.kubernetes.io/rewrite-target: /
-spec:
-  tls:
-    - hosts:
-        - api.ub.uib.no
-      secretName: hono-api-ingress-tls
-  rules:
-    - host: api.ub.uib.no
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: hono-api
-                port:
-                  number: 80
-```
-
-while, in `dev`, the `ingress.yaml` has the modified host using domain `api-dev.testdu.uib.no`, which can be considered as a patch to the host defined in `base`´s `ingress.yaml`.
-
-```
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: hono-api-ingress
-  annotations:
-    cert-manager.io/cluster-issuer: lets-encrypt
-spec:
-  tls:
-    - hosts:
-        - api-dev.testdu.uib.no
-      secretName: hono-api-ingress-tls
-  rules:
-    - host: api-dev.testdu.uib.no
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: hono-api
-                port:
-                  number: 80
-```
-
-## Apply the resources using Kustomize 
-
-With **base and overlays** structure in place, we can deploy the resources with the overlay by running, for example, for `dev` environment:
-
-```
-kubectl apply -k microk8s-hono-api/dev -n hono-api-dev
-```
-
-Note: `-n hono-api-dev` specifies the namespace in which to apply the resources in the Kubernetes cluster.
-
-We can run this command in GitHub actions to deploy Hono API to Microk8s Kubernetes cluster on NREC, see [WIKI:Remote deployment to Microk8s kubernetes cluster on NREC by Github Actions](https://github.com/uib-ub/uib-ub-monorepo/wiki/Remote-deployment-to-Microk8s-kubernetes-cluster-on-NREC-by-Github-Actions)
