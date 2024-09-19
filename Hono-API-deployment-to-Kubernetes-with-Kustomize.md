@@ -150,7 +150,10 @@ Note: `-n hono-api-dev` specifies the namespace to apply the resources in the Ku
 
 We can run this command in GitHub actions to deploy Hono API to Microk8s Kubernetes cluster on NREC, see [WIKI:Remote deployment to Microk8s kubernetes cluster on NREC by Github Actions](https://github.com/uib-ub/uib-ub-monorepo/wiki/Remote-deployment-to-Microk8s-kubernetes-cluster-on-NREC-by-Github-Actions)
 
-##  `config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
+## kubernetes manifests explanation 
+
+
+- `config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
 
 For example, assume that we define `ConfigMap` having the name `hono-api-config` with the following non-confidential data as environment variables:
 
@@ -163,11 +166,15 @@ data:
   namespace: "default"
   node_env: "production"
   es_host: "https://search.ub.uib.no"
+  observe_es_host: "https://observe.ub.uib.no"
+  port: "3009"
+  prod_url: "https://api.ub.uib.no"
+  api_url: "http://localhost"
 ```
 
-## `deployment.yaml`: a [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) can create a ReplicaSet to bring up Pods in the cluster.
+- `deployment.yaml`: a [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) can create a ReplicaSet to bring up Pods in the cluster.
 
-For example, assume that we create a `deployment.yaml` for hono-api that uses the three environment variables defined in `config.yaml`:
+For example, assume that we create a `deployment.yaml` for hono-api that uses the environment variables defined in `config.yaml`:
 
 ```
 apiVersion: apps/v1
