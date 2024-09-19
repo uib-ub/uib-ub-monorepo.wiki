@@ -1,6 +1,6 @@
 # Resources and Configurations
 
-To deploy Hono API to the Kubernetes cluster, resources and configurations have been implemented in [microk8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/microk8s-hono-api) folder, including:
+To deploy Hono API to the Kubernetes cluster, resources and configurations have been implemented in [k8s-hono-api](https://github.com/uib-ub/uib-ub-monorepo/tree/main/k8s-hono-api) folder, including:
 
 ##  `config.yaml`: a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) is used to store non-confidential data in key-value pairs, and then Pods can consume ConfigMaps as environment variables.
 
