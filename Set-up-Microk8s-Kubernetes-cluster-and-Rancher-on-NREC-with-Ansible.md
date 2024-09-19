@@ -143,5 +143,5 @@ Run:
 Run:
 
 ```
-`ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e connect_microceph=true`
+ansible-playbook setup-microk8s.yml --vault-id ../secrets/api -e group=prod -i inventory/hostfile -e connect_microceph=true
 ```
