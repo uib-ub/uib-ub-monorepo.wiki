@@ -134,7 +134,7 @@ kubernetes-rancher-prod-N03: 158.37.65.37
 
 There are in total 6 volumes created.
 
-Three volumes are mounted to the Microk8s directory `/var/snap/microk8s`:
+Three volumes are mounted to the Microk8s directory `/var/snap`:
 
 ```
 Name                  | Size | Type | Attached To
