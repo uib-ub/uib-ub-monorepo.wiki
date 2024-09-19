@@ -10,7 +10,7 @@ In `microk8s/defaults/main.yml`, the user can configure the version of the Micro
 ```
 microk8s_version: 1.28
 
-rancher_domain: rancher-test.testdu.uib.no
+rancher_domain: rancher-test.testdu.uib.no  # This is just an example domain.
 ```
 
 In `microk8s/task/main.yml`, the user can see the main structure of the role with all runtime variables defined to run the role, including `install_snapd` for installation of snap, `configure_firewall_ports` for setting up ports for Microk8s, etc.:
