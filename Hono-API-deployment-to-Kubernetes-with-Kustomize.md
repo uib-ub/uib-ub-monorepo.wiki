@@ -150,7 +150,7 @@ Note: `-n hono-api-dev` specifies the namespace to apply the resources in the Ku
 
 We can run this command in GitHub actions to deploy Hono API to Microk8s Kubernetes cluster on NREC, see [WIKI:Remote deployment to Microk8s kubernetes cluster on NREC by Github Actions](https://github.com/uib-ub/uib-ub-monorepo/wiki/Remote-deployment-to-Microk8s-kubernetes-cluster-on-NREC-by-Github-Actions)
 
-## kubernetes manifests explanation 
+## Kubernetes manifests explanation 
 
 Please check kubernetes manifests in `k8s-hono-api/hono-api-base` as examples for the explanation:
 
