@@ -111,13 +111,13 @@ spec:
 
 # Apply the resources using Kustomize
 
-To deploy resources to kubernetes cluster, we run command below in Github actions:
+To deploy resources to the kubernetes cluster, we run the command below in Github actions:
 
 ```
-kubectl apply -k microk8s-hono-api/dev -n hono-api-dev
+kubectl apply -k microk8s-hono-api/hono-api-dev -n hono-api-dev
 ```
 
-See example of deployment to `dev` environment of Hono API: [.github/workflows/cicd-deploy-hono-api-dev.yaml](https://github.com/uib-ub/uib-ub-monorepo/blob/main/.github/workflows/cicd-deploy-hono-api-dev.yaml)
+See the example of deployment to `hono-api-dev` environment of Hono API: [.github/workflows/cicd-deploy-hono-api-dev.yaml](https://github.com/uib-ub/uib-ub-monorepo/blob/main/.github/workflows/cicd-deploy-hono-api-dev.yaml)
 
 After the deployment of the resources, we can access Hono API by [https://api-dev.testdu.uib.no](https://api-dev.testdu.uib.no).
  
@@ -131,14 +131,14 @@ E0525 13:02:53.863387   84144 memcache.go:265] couldn't get current server API g
 E0525 13:02:53.878696   84144 memcache.go:265] couldn't get current server API group list: Get "https://158.37.65.7:16443/api?timeout=32s": tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "10.152.183.1")
 E0525 13:02:53.891417   84144 memcache.go:265] couldn't get current server API group list: Get "https://158.37.65.7:16443/api?timeout=32s": tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "10.152.183.1")
 E0525 13:02:53.904479   84144 memcache.go:265] couldn't get current server API group list: Get "https://158.37.65.7:16443/api?timeout=32s": tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "10.152.183.1")
-Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "10.152.183.1")
+Unable to connect to the server: tls: failed to verify the certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "10.152.183.1")
 ```
 
-then, this indicates that the certificates are not being regenerated correctly to reflect network changes. 
+it indicates that the certificates are not being regenerated correctly to reflect network changes. 
 
 A workaround is to temporarily rename the file found at: `/var/snap/microk8s/current/var/lock/no-cert-reissue`, to `/var/snap/microk8s/current/var/lock/no-cert-reissue.backup` on the NREC instance `158.37.65.7`.
 
-The certificates should then be automatically regenerated. The above file can then be returned to its original name "no-cert-reissue".
+The certificates should then be automatically regenerated. The above file can be returned to its original name "no-cert-reissue".
 
 Then you run:
 
