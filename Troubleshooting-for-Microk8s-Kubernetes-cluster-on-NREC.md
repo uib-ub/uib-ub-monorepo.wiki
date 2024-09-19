@@ -8,7 +8,7 @@ we could check each NREC instance where the cluster node is created.
 On each cluster node, we can run:
 
 ```
-> microk8s status
+[rocky@hono-api-prod-01 ~]$ microk8s status
 microk8s is running
 high-availability: yes
   datastore master nodes: 158.37.65.7:19001 158.37.65.60:19001 158.37.65.111:19001
@@ -21,6 +21,7 @@ addons:
     helm                 # (core) Helm - the package manager for Kubernetes
     helm3                # (core) Helm 3 - the package manager for Kubernetes
     ingress              # (core) Ingress controller for external access
+    metrics-server       # (core) K8s Metrics Server for API access to service metrics
     rbac                 # (core) Role-Based Access Control for authorisation
   disabled:
     cis-hardening        # (core) Apply CIS K8s hardening
@@ -32,7 +33,6 @@ addons:
     kube-ovn             # (core) An advanced network fabric for Kubernetes
     mayastor             # (core) OpenEBS MayaStor
     metallb              # (core) Loadbalancer for your Kubernetes cluster
-    metrics-server       # (core) K8s Metrics Server for API access to service metrics
     minio                # (core) MinIO object storage
     observability        # (core) A lightweight observability stack for logs, traces and metrics
     prometheus           # (core) Prometheus operator for monitoring and logging
@@ -81,23 +81,23 @@ Building the report tarball
 If a pod is not behaving as expected, the first port of call should be the logs.
 
 ```
-> kubectl get deploy -n hono-api-dev -o wide
-NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                             SELECTOR
-hono-api   3/3     3            3           16d   hono-api     ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest   app=hono-api
+[rocky@hono-api-prod-01 ~]$ kubectl get deploy -n hono-api-prod -o wide
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                             SELECTOR
+hono-api   3/3     3            3           7d18h   hono-api     ghcr.io/uib-ub/uib-ub/uib-ub-monorepo-api:latest   app=hono-api
 ```
 
 ```
-> kubectl get pod -n hono-api-dev -o wide
-NAME                        READY   STATUS    RESTARTS        AGE     IP            NODE               NOMINATED NODE   READINESS GATES
-hono-api-54b78fdc5d-s7lgq   1/1     Running   1 (5h14m ago)   6h22m   10.1.27.12    hono-api-prod-02   <none>           <none>
-hono-api-54b78fdc5d-4nj55   1/1     Running   1 (5h9m ago)    6h22m   10.1.56.126   hono-api-prod-03   <none>           <none>
-hono-api-54b78fdc5d-hl9nh   1/1     Running   1 (5h19m ago)   6h21m   10.1.53.175   hono-api-prod-01   <none>           <none>
+[rocky@hono-api-prod-01 ~]$ kubectl get pod -n hono-api-prod -o wide
+NAME                        READY   STATUS    RESTARTS      AGE     IP            NODE               NOMINATED NODE   READINESS GATES
+hono-api-6fd895c8bc-5l2h9   1/1     Running   9             7d18h   10.1.56.98    hono-api-prod-03   <none>           <none>
+hono-api-6fd895c8bc-92l8p   1/1     Running   10 (9h ago)   7d18h   10.1.27.56    hono-api-prod-02   <none>           <none>
+hono-api-6fd895c8bc-rfh9r   1/1     Running   8 (9h ago)    7d18h   10.1.53.175   hono-api-prod-01   <none>           <none>
 ```
 
 Then, check the log of the app:
 
 ```
-> kubectl logs -f -n hono-api-dev -l app=hono-api
+> kubectl logs -f -n hono-api-prod -l app=hono-api
 GET  /legacy/groups/:source
 GET  /legacy/groups/:source/:id
 GET  /admin/ingest
@@ -133,7 +133,7 @@ GET  /openapi
 Or, check the log of a pod:
 
 ```
-kubectl logs -f -n hono-api-dev hono-api-54b78fdc5d-s7lgq
+kubectl logs -f -n hono-api-prod hono-api-6fd895c8bc-5l2h9 
 GET  /
 GET  /items
 GET  /items/:id
@@ -170,27 +170,30 @@ GET  /openapi
 Check deployment for all namespaces:
 
 ```
-kubectl get deployment --all-namespaces
-NAMESPACE                         NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
-cert-manager                      cert-manager-webhook      1/1     1            1           6h28m
-kube-system                       metrics-server            1/1     1            1           7d8h
-cert-manager                      cert-manager-cainjector   1/1     1            1           6h28m
-cattle-system                     rancher-webhook           1/1     1            1           22d
-cert-manager                      cert-manager              1/1     1            1           6h28m
-cattle-provisioning-capi-system   capi-controller-manager   1/1     1            1           22d
-kube-system                       coredns                   1/1     1            1           11d
-cattle-fleet-system               fleet-controller          1/1     1            1           22d
-kube-system                       calico-kube-controllers   1/1     1            1           26d
-cattle-fleet-system               gitjob                    1/1     1            1           22d
-hono-api-dev                      hono-api                  3/3     3            3           16d
-cattle-system                     rancher                   3/3     3            3           22d
-cattle-fleet-local-system         fleet-agent               1/1     1            1           3h5m
+[rocky@hono-api-prod-01 ~]$ kubectl get deployment --all-namespaces
+NAMESPACE                   NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+cattle-fleet-local-system   fleet-agent               1/1     1            1           77d
+cattle-fleet-system         fleet-agent               1/1     1            1           75d
+cattle-fleet-system         fleet-controller          1/1     1            1           90d
+cattle-fleet-system         gitjob                    1/1     1            1           90d
+cattle-system               cattle-cluster-agent      2/2     2            2           75d
+cattle-system               rancher-webhook           1/1     1            1           75d
+cert-manager                cert-manager              1/1     1            1           90d
+cert-manager                cert-manager-cainjector   1/1     1            1           90d
+cert-manager                cert-manager-webhook      1/1     1            1           90d
+default                     github-deploy-hono        1/1     1            1           23d
+hono-api-prod               hono-api                  3/3     3            3           7d18h
+hono-api-test               hono-api                  3/3     3            3           7d17h
+kube-system                 calico-kube-controllers   1/1     1            1           90d
+kube-system                 coredns                   1/1     1            1           90d
+kube-system                 metrics-server            1/1     1            1           90d
+monitoring                  kube-state-metrics        3/3     3            3           89d
 ```
 
 For example, if we want to restart the deployment `hono-api`, then we run 
 
 ```
-kubectl rollout restart deployment/hono-api -n hono-api-dev   
+kubectl rollout restart deployment/hono-api -n hono-api-prod   
 ```
 
 ## Scale a deployment 
@@ -198,14 +201,14 @@ kubectl rollout restart deployment/hono-api -n hono-api-dev
 Take hono-api as an example, to scale the deployment down to 0 replicas (to stop the deployment),
 
 ```
-kubectl scale deployment/hono-api --replicas=0 -n hono-api-dev 
+kubectl scale deployment/hono-api --replicas=0 -n hono-api-prod 
 
 ```
 
 or, scale up to 3 replicas:
 
 ```
-kubectl scale deployment/hono-api --replicas=3 -n hono-api-dev 
+kubectl scale deployment/hono-api --replicas=3 -n hono-api-prod
 ```
 
 ## Display resource (CPU/memory) metrics
@@ -221,7 +224,7 @@ hono-api-prod-03   311m         15%    4709Mi          62%
 ```
 
 ```
-> kubectl top pod -n hono-api-dev
+> kubectl top pod -n hono-api-prod
 NAME                        CPU(cores)   MEMORY(bytes)
 hono-api-54b78fdc5d-4nj55   1m           182Mi
 hono-api-54b78fdc5d-hl9nh   1m           181Mi
@@ -232,23 +235,23 @@ hono-api-54b78fdc5d-s7lgq   1m           174Mi
 
 Sometimes, the problem is that pods (or cluster nodes) cannot communicate with each other. So, to test communication, we can create debug pods on each NREC instance, eg.:
 
-(assume that we have 3 NREC instances of the cluster with hostnames: server-test-node-01, server-test-node-02, and server-test-node-03, respectively)
+(assume that we have 3 NREC instances of the cluster with hostnames: hono-api-prod-01, hono-api-prod-02, and hono-api-prod-03, respectively)
 
 on NREC instance node one:
 
 ```
-kubectl run -i --tty --rm debug-n1 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"server-test-node-01"}}}' -- sh
+kubectl run -i --tty --rm debug-n1 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"hono-api-prod-01"}}}' -- sh
 ```
 
 on NREC instance node two:
 
 ```
-kubectl run -i --tty --rm debug-n2 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"server-test-node-02"}}}' -- sh
+kubectl run -i --tty --rm debug-n2 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"hono-api-prod-02"}}}' -- sh
 ```
 
 on NREC instance node three:
 ```
-kubectl run -i --tty --rm debug-n3 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"server-test-node-03"}}}' -- sh
+kubectl run -i --tty --rm debug-n3 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"hono-api-prod-03"}}}' -- sh
 
 ```
 
@@ -257,9 +260,9 @@ Then, we get the IPs of these debug pods:
 ```
 > kubectl get pods -o wide
 NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                  NOMINATED NODE   READINESS GATES
-debug-n1                    1/1     Running   0          3m39s   10.1.167.31   server-test-node-01   <none>           <none>
-debug-n2                    1/1     Running   0          98s     10.1.76.55    server-test-node-02   <none>           <none>
-debug-n3                    1/1     Running   0          76s     10.1.42.16    server-test-node-03   <none>           <none>
+debug-n1                    1/1     Running   0          3m39s   10.1.167.31   hono-api-prod-01   <none>           <none>
+debug-n2                    1/1     Running   0          98s     10.1.76.55    hono-api-prod-02   <none>           <none>
+debug-n3                    1/1     Running   0          76s     10.1.42.16    hono-api-prod-03   <none>           <none>
 ```
 
 Then, within each debug pod, we can ping these IPs from one node to another, and also ping websites like google.com, to check communication,
@@ -267,7 +270,7 @@ Then, within each debug pod, we can ping these IPs from one node to another, and
 eg. from pod debug-n3, we ping IP 10.1.167.31 to check the communication to pod debug-n1
 
 ```
-> kubectl run -i --tty --rm debug-n3 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"server-test-node-03"}}}' -- sh
+> kubectl run -i --tty --rm debug-n3 --image=busybox --overrides='{"apiVersion":"v1", "spec":{"nodeSelector":{"kubernetes.io/hostname":"hono-api-prod-03"}}}' -- sh
 If you don't see a command prompt, try pressing enter.
 / #
 / #
@@ -329,7 +332,7 @@ Address: 2a00:1450:400f:804::200e
 If we cannot transmit packets and have packet loss, one possible reason could be from Microk8s addon dns(CoreDNS).
 So, we can try to disable dns addon, and then re-enable it, then see if you can fix the communication problem.
 
-To disable dns, we only need to do it once on one of the cluster nodes, for example on server-test-node-01:
+To disable dns, we only need to do it once on one of the cluster nodes, for example on hono-api-prod-01:
 
 ```
 microk8s disable dns
