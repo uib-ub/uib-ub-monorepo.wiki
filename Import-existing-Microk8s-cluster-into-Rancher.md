@@ -90,3 +90,49 @@ rules:
   verbs: ["get"]
 
 ```
+
+# Import existing Microk8s Clusters by Rancher UI
+
+Go to `Cluster Management`, click the `Import Existing` button, and choose `Generic`. 
+Then, give the name of the cluster to import and click `Create` button. 
+After that, run the `kubectl apply -f` command provided by Rancher UI on one of the MicroK8s cluster nodes where we want to import.
+Note that this command given by Rancher has an URL link (such as `https://rancher-prod.testdu.uib.no/v3/import/fg6zd6k5nzj6wswbbjhbf9zjpc6whxxbpg8jfxtzw9bjmftgblnnvz_c-m-77xmlm4h.yaml`)for the configurations including:
+
+```
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cattle-admin-binding
+  namespace: cattle-system
+  labels:
+    cattle.io/creator: "norman"
+subjects:
+- kind: ServiceAccount
+  name: cattle
+  namespace: cattle-system
+roleRef:
+  kind: ClusterRole
+  name: cattle-admin
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cattle-admin
+  labels:
+    cattle.io/creator: "norman"
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - '*'
+- nonResourceURLs:
+  - '*'
+  verbs:
+  - '*'
+
+```
