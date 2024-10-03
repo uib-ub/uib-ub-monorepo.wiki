@@ -53,6 +53,38 @@ kubectl --namespace rook-ceph get pods -l "app=rook-ceph-operator"
 kubectl --namespace rook-ceph-external get cephcluster
 ```
 
+For testing:
+```
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-pvc
+spec:
+  storageClassName: ceph-rbd
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod
+spec:
+  containers:
+    - name: test-container
+      image: nginx
+      volumeMounts:
+        - mountPath: "/var/lib/www/html"
+          name: vol
+  volumes:
+    - name: vol
+      persistentVolumeClaim:
+        claimName: test-pvc
+```
+
 # References
 
 1. [HowTo setup MicroK8s with (Micro)Ceph storage](https://microk8s.io/docs/how-to-ceph)
