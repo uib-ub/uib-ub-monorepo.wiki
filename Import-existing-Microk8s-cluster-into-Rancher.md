@@ -86,9 +86,66 @@ rules:
     - userextras/kubernetes.io
     - userextras/activedirectory_provider
   verbs: ["impersonate"]
+- apiGroups: ["apiregistration.k8s.io"]
+  resources:
+    - apiservices
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Permissions for the "management.cattle.io" API group
+- apiGroups: ["management.cattle.io"]
+  resources:
+    - clusters
+    - clusterroletemplates
+    - projects
+    - users
+    - globalrolebindings
+    - settings
+    - catalogs
+    - operations
+    - apps
+    - pipelines
+    - features
+    - groupmembers
+    - groups
+    - tokens
+    - userattributes
+    - apiservices
+    - preferences
+    - clusterregistrationtokens
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Permissions for the "project.cattle.io" API group
+- apiGroups: ["project.cattle.io"]
+  resources:
+    - apps
+    - secrets
+    - workloads
+    - serviceaccounts
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Permissions for the "catalog.cattle.io" API group
+- apiGroups: ["catalog.cattle.io"]
+  resources:
+    - clusterrepos
+    - operations
+    - apps
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Permissions for the "fleet.cattle.io" API group
+- apiGroups: ["fleet.cattle.io"]
+  resources:
+    - bundles
+    - clusters
+    - gitrepos
+    - clusterscopes
+    - clustergroups
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apiextensions.k8s.io"]
+  resources:
+    - customresourcedefinitions
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["coordination.k8s.io"]
+  resources:
+    - leases
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 - nonResourceURLs: ["/api", "/apis"]
   verbs: ["get"]
-
 ```
 
 # Import existing Microk8s Clusters by Rancher UI
