@@ -26,6 +26,9 @@ metadata:
 rules:
 - apiGroups: [""]
   resources:
+    - nodes
+    - nodes/status
+    - nodes/proxy
     - namespaces
     - pods
     - services
@@ -97,6 +100,7 @@ rules:
     - clusterroletemplates
     - projects
     - users
+    - authconfigs
     - globalrolebindings
     - settings
     - catalogs
@@ -143,6 +147,11 @@ rules:
 - apiGroups: ["coordination.k8s.io"]
   resources:
     - leases
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["admissionregistration.k8s.io"]
+  resources:
+    - mutatingwebhookconfigurations
+    - validatingwebhookconfigurations
   verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 - nonResourceURLs: ["/api", "/apis"]
   verbs: ["get"]
