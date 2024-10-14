@@ -62,7 +62,7 @@ To achieve it using automation with Github actions, it involves several steps:
 4. then, in GitHub actions jobs, we run the following command to create a secret named `regcred`, replacing <namespace> with the namespace of the Deployment object:
 
 ```
-kubectl -n <namespace> create secret docker-registry regcred --docker-username=${{ github.actor }} --docker-password=${{ secrets.GHCR_PAT }} --docker-server=ghcr.io
+manage_kube_secret "regcred" ".dockerconfigjson" "${{ secrets.GHCR_PAT }}" "docker-registry"
 ```
 
 5. after the successful creation of the secret, you can refer to it in the `deployment.yaml` file for the deployment to Kubernetes, eg.:
@@ -90,6 +90,13 @@ To deploy the hono API to the Mircok8s Kubernetes cluster, we need to set up a s
 kubectl -n <namespace> create secret generic esapikeycred --from-literal=esApiKey=${{ secrets.ES_APIKEY }}
 ```
 
+```
+manage_kube_secret "esapikeycred" "esApiKey" "${{ secrets.ES_APIKEY }}"
+```
+
+, where `esapikeycred` and `esApiKey` (defined by users) are the "name" and "key" of 'secretKeyRef" for the secret `ES_APIKEY` in `deployment.yaml` file of the Kubernetes resources.
+
+
 3. after the successful creation of the secret, you can refer to it in the `deployment.yaml` file for the deployment to Kubernetes, eg.:
 
 ```
@@ -111,15 +118,22 @@ spec:
 
 # Apply the resources using Kustomize
 
-To deploy resources to the kubernetes cluster, we run the command below in Github actions:
+To deploy resources to the kubernetes cluster, we run the command below task in Github actions, for example for `hono-api-dev` environment:
 
 ```
-kubectl apply -k microk8s-hono-api/hono-api-dev -n hono-api-dev
+ - name: deploy hono-api-dev env if develoyment configuration changes
+        if: needs.check-changes.outputs.deployment_changes =='true'
+        run: |
+          # Deloy/update application
+          DEPLOYMENT_NAME="hono-api"
+          NAMESPACE="hono-api-dev"
+          echo "Applying deployment $DEPLOYMENT_NAME for namespace $NAMESPACE ..."
+          kubectl apply -k k8s-hono-api/$NAMESPACE -n "$NAMESPACE"
 ```
 
 See the example of deployment to `hono-api-dev` environment of Hono API: [.github/workflows/cicd-deploy-hono-api-dev.yaml](https://github.com/uib-ub/uib-ub-monorepo/blob/main/.github/workflows/cicd-deploy-hono-api-dev.yaml)
 
-After the deployment of the resources, we can access Hono API by [https://api-dev.testdu.uib.no](https://api-dev.testdu.uib.no).
+After deploying the resources, we can access Hono API by [https://api-dev.testdu.uib.no](https://api-dev.testdu.uib.no).
  
 
 # Troubleshooting
