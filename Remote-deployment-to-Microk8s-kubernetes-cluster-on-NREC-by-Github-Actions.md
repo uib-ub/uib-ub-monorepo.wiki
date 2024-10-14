@@ -87,10 +87,6 @@ To deploy the hono API to the Mircok8s Kubernetes cluster, we need to set up a s
 2. then, in GitHub actions jobs, we run the following command to create a secret named `esapikeycred`, replacing <namespace> with the namespace of the Deployment object:
 
 ```
-kubectl -n <namespace> create secret generic esapikeycred --from-literal=esApiKey=${{ secrets.ES_APIKEY }}
-```
-
-```
 manage_kube_secret "esapikeycred" "esApiKey" "${{ secrets.ES_APIKEY }}"
 ```
 
