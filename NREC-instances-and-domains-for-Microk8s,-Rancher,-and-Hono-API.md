@@ -36,7 +36,7 @@ In [Security Group http](https://dashboard.nrec.no/dashboard/project/security_gr
 Ingress - IPv4 - TCP - 16443 - 0.0.0.0/0
 ```
 
-Also, if needed, we open ports from 30000 to 32767, used by NordPort of the Kubernetes cluster for testing purposes:
+Also, if needed (currently we don't), we could open ports from 30000 to 32767, used by NordPort of the Kubernetes cluster for testing purposes:
 
 ```
 Ingress - IPv4 - TCP - 30000 - 32767 - 129.177.0.0/16
@@ -116,13 +116,13 @@ For testing purposes, we have created domains including `api-dev.testdu.uib.no`,
 +-------------+--------------------------------------+
 ```
 
-For future work, we can create a domain for the production use of Hono API
+**For real production, we have created a domain for the production use of Hono API:** `api.ub.uib.no`
 
-# Microk8s used for Rancher
+# Microk8s used for setting up Rancher
 
 ## Instances
 
-For Rancher deployed in Microk8s cluster, we have NREC project `uib-ub-kubernetes-rancher` in BGO region, and 3 instances (Rocky Linux 9) have been created for Microk8s Kubernetes cluster:
+For Rancher production deployed in Microk8s cluster, we use NREC project `uib-ub-kubernetes-rancher` in BGO region, and 3 instances (Rocky Linux 9) have been created for Microk8s Kubernetes cluster:
 
 ```
 kubernetes-rancher-prod-N01: 158.39.201.151
@@ -144,7 +144,7 @@ microk8s-vol-prod-N02 - 50GiB - rbd - /dev/sdb on kubernetes-rancher-prod-N02
 microk8s-vol-prod-N03 - 50GiB - rbd - /dev/sdb on kubernetes-rancher-prod-N03	
 ```
 
-Other volumes for the MicroCeph:
+Other volumes for the MicroCeph (if needed, but currently we have not set MicroCeph cluster to connect Microk8s cluster for these 3 instances):
 
 ```
 Name                  | Size | Type | Attached To
